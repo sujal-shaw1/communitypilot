@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>CommunityPilot — AI Event Creator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, #172554 0, transparent 35%),
+        radial-gradient(circle at bottom right, #312e81 0, transparent 35%),
+        #050816;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: auto;
+      padding: 50px 0;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #a5b4fc;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: 1;
+      letter-spacing: -2px;
+      margin-bottom: 18px;
+    }
+
+    .gradient {
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: #94a3b8;
+      max-width: 650px;
+      margin: auto;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 24px;
+      padding: 30px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      margin-bottom: 25px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.12);
+    }
+
+    .generate {
+      width: 100%;
+      margin-top: 25px;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(99, 102, 241, 0.3);
+    }
+
+    .generate:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .output {
+      margin-top: 30px;
+      display: none;
+    }
+
+    .output h2 {
+      margin-bottom: 18px;
+    }
+
+    .result {
+      background: #080d1a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 22px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    .copy-btn {
+      margin-top: 12px;
+      padding: 11px 18px;
+      border: 1px solid #6366f1;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #c7d2fe;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #6366f1;
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #a5b4fc;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 35px;
+    }
+
+    @media (max-width: 700px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <header>
+      <div class="badge">✦ AI-powered community toolkit</div>
+
+      <h1>
+        Build better events with
+        <span class="gradient">CommunityPilot</span>
+      </h1>
+
+      <p>
+        Turn a simple event brief into engaging community content,
+        powered by generative AI on AWS.
+      </p>
+    </header>
+
+    <section class="card">
+
+      <h2>Create your event content</h2>
+
+      <p class="subtitle">
+        Enter a few details and let CommunityPilot do the creative work.
+      </p>
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="eventName">Event name</label>
+          <input
+            id="eventName"
+            type="text"
+            placeholder="e.g. AWS Community Day Kolkata"
+          />
+        </div>
+
+        <div class="field">
+          <label for="audience">Audience</label>
+          <input
+            id="audience"
+            type="text"
+            placeholder="e.g. Developers and students"
+          />
+        </div>
+
+        <div class="field full">
+          <label for="description">What is the event about?</label>
+
+          <textarea
+            id="description"
+            placeholder="Describe your event in a few sentences..."
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="date">Event date</label>
+          <input id="date" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="tone">Content tone</label>
+
+          <select id="tone">
+            <option>Professional</option>
+            <option>Friendly</option>
+            <option>Exciting</option>
+            <option>Technical</option>
+            <option>Casual</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button
+        class="generate"
+        id="generateButton"
+        onclick="generateContent()"
+      >
+        ✨ Generate Event Content
+      </button>
+
+      <div class="loading" id="loading">
+        ✨ CommunityPilot is thinking...
+      </div>
+
+      <div class="output" id="output">
+
+        <h2>Generated content</h2>
+
+        <div class="result" id="result"></div>
+
+        <button
+          class="copy-btn"
+          id="copyButton"
+          onclick="copyContent()"
+          type="button"
+        >
+          📋 Copy Content
+        </button>
+
+      </div>
+
+    </section>
+
+    <footer>
+      Built with AWS • Amazon Bedrock • CommunityPilot
+    </footer>
+
+  </div>
+
+
+  <script>
+
+    const LAMBDA_URL =
+      "https://kjnwbi4squrmew7mmzeasx4fwe0skyyf.lambda-url.eu-north-1.on.aws/";
+
+
+    async function generateContent() {
+
+      const eventName =
+        document.getElementById("eventName").value.trim();
+
+      const audience =
+        document.getElementById("audience").value.trim();
+
+      const description =
+        document.getElementById("description").value.trim();
+
+      const date =
+        document.getElementById("date").value;
+
+      const tone =
+        document.getElementById("tone").value;
+
+
+      if (!eventName || !audience || !description) {
+
+        alert(
+          "Please fill in the event name, audience, and description."
+        );
+
+        return;
+      }
+
+
+      const loading =
+        document.getElementById("loading");
+
+      const output =
+        document.getElementById("output");
+
+      const resultBox =
+        document.getElementById("result");
+
+      const button =
+        document.getElementById("generateButton");
+
+
+      loading.style.display = "block";
+      output.style.display = "none";
+      resultBox.textContent = "";
+
+      button.disabled = true;
+      button.textContent = "✨ Generating...";
+
+
+      try {
+
+        /*
+         * IMPORTANT:
+         *
+         * Lambda expects:
+         * eventName
+         * audience
+         * description
+         * date
+         * tone
+         *
+         * Therefore we send eventName,
+         * NOT event_name.
+         */
+
+        const payload = {
+          eventName: eventName,
+          audience: audience,
+          description: description,
+          date: date,
+          tone: tone
+        };
+
+
+        console.log("Sending payload:", payload);
+
+
+        const response = await fetch(
+          LAMBDA_URL,
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(payload)
+          }
+        );
+
+
+        console.log(
+          "HTTP status:",
+          response.status
+        );
+
+
+        const rawText =
+          await response.text();
+
+
+        console.log(
+          "Raw Lambda response:",
+          rawText
+        );
+
+
+        if (!rawText) {
+
+          throw new Error(
+            "Lambda returned an empty response."
+          );
+        }
+
+
+        let data;
+
+        try {
+
+          data = JSON.parse(rawText);
+
+        } catch (parseError) {
+
+          throw new Error(
+            "Lambda returned invalid JSON:\n\n" +
+            rawText
+          );
+        }
+
+
+        console.log(
+          "Lambda parsed response:",
+          data
+        );
+
+
+        /*
+         * Lambda Function URL can return:
+         *
+         * Direct:
+         * {
+         *   success: true,
+         *   content: "..."
+         * }
+         *
+         * Or:
+         * {
+         *   statusCode: 200,
+         *   body: "{\"success\":true,...}"
+         * }
+         */
+
+
+        let result = data;
+
+        if (data && data.body !== undefined) {
+          if (typeof data.body === "string") {
+            try {
+              result = JSON.parse(data.body);
+            } catch (e) {
+              // Some Function URL configurations can return plain text.
+              // Treat it as content only when it is not an error response.
+              if (response.ok && data.body.trim()) {
+                result = {
+                  success: true,
+                  content: data.body
+                };
+              } else {
+                throw new Error("Lambda body was not valid JSON.");
+              }
+            }
+          } else if (typeof data.body === "object" && data.body !== null) {
+            result = data.body;
+          }
+        }
+
+
+        console.log(
+          "Final result:",
+          result
+        );
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            result?.error ||
+            data?.error ||
+            "Lambda request failed. HTTP " +
+            response.status
+          );
+        }
+
+
+        if (!result) {
+
+          throw new Error(
+            "Empty result received from Lambda."
+          );
+        }
+
+
+        if (result.success !== true) {
+
+          throw new Error(
+            result.error ||
+            "AI generation failed."
+          );
+        }
+
+
+        if (!result.content) {
+
+          throw new Error(
+            "Lambda succeeded but no AI content was returned."
+          );
+        }
+
+
+        resultBox.textContent =
+          result.content;
+
+
+        loading.style.display = "none";
+
+        output.style.display = "block";
+
+
+      } catch (error) {
+
+        console.error(
+          "CommunityPilot error:",
+          error
+        );
+
+
+        loading.style.display = "none";
+
+        output.style.display = "none";
+
+
+        let message =
+          error?.message ||
+          "Unknown error";
+
+
+        /*
+         * Browser's "Failed to fetch"
+         * usually means CORS/network issue.
+         */
+
+        if (
+          message === "Failed to fetch"
+        ) {
+
+          message =
+            "Browser could not reach the Lambda URL.\n\n" +
+            "This is most likely a CORS / Function URL issue.";
+        }
+
+
+        alert(
+          "Something went wrong:\n\n" +
+          message
+        );
+
+
+      } finally {
+
+        button.disabled = false;
+
+        button.textContent =
+          "✨ Generate Event Content";
+      }
+
+    }
+
+    async function copyContent() {
+      const resultBox = document.getElementById("result");
+      const copyButton = document.getElementById("copyButton");
+      const text = resultBox.textContent.trim();
+
+      if (!text) {
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = "✅ Copied!";
+        setTimeout(() => {
+          copyButton.textContent = "📋 Copy Content";
+        }, 1500);
+      } catch (error) {
+        // Fallback for browsers where Clipboard API is unavailable.
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+
+        try {
+          document.execCommand("copy");
+          copyButton.textContent = "✅ Copied!";
+          setTimeout(() => {
+            copyButton.textContent = "📋 Copy Content";
+          }, 1500);
+        } catch (fallbackError) {
+          alert("Could not copy the content. Please copy it manually.");
+        } finally {
+          textarea.remove();
+        }
+      }
+    }
+
+  </script>
+
+</body>
+</html>
